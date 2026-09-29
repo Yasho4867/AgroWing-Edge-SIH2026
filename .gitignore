@@ -1,0 +1,21 @@
+# Dependencies and local models (prevent huge file upload)
+models/
+.pptx_build/
+.codex-finalizer/
+output/
+
+# Node / Vercel
+node_modules/
+.vercel/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# System / OS
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIH 2026 — Qualcomm® Edge-AI Virtual Hardware Lab Bench (PS 26180)</title>
+    <style>
+        :root {
+            --esd-mat: #1a365d;
+            --esd-grid: rgba(255, 255, 255, 0.05);
+            --bench-wood: #0f172a;
+            --qualcomm-red: #da291c;
+            --qualcomm-blue: #0046ad;
+            --pcb-black: #171c24;
+            --pcb-trace: #3b82f6;
+            --pcb-gold: #fbbf24;
+            --relay-blue: #0284c7;
+            --led-green: #22c55e;
+            --led-red: #ef4444;
+            --text-light: #f8fafc;
+            --text-dim: #94a3b8;
+            --wire-vcc: #ef4444;
+            --wire-gnd: #111827;
+            --wire-sig: #0284c7;
+            --wire-i2c: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: #090d16;
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Top Header */
+        header {
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 2px solid #1e293b;
+            padding: 10px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(8px);
+            z-index: 50;
+        }
+
+        .brand-cluster {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .q-badge {
+            background: #da291c;
+            color: #fff;
+            font-weight: 900;
+            font-size: 0.85rem;
+            padding: 4px 10px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 12px rgba(218, 41, 28, 0.4);
+        }
+
+        .header-title h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-title p {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .pill-tag {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #334155;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-family: monospace;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pill-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--led-green);
+            box-shadow: 0 0 8px var(--led-green);
+        }
+
+        .audio-btn {
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .audio-btn:hover {
+            background: #3b82f6;
+            color: #000;
+        }
+
+        /* Scenarios Quick Toolbar */
+        .scenarios-dock {
+            background: #0f172a;
+            border-bottom: 1px solid #1e293b;
+            padding: 8px 24px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            overflow-x: auto;
+        }
+
+        .sc-title {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #38bdf8;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .sc-btn {
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .sc-btn:hover, .sc-btn.active {
+            background: rgba(56, 189, 248, 0.15);
+            border-color: #38bdf8;
+            color: #38bdf8;
+            font-weight: 600;
+        }
+
+        /* Workbench Container */
+        .workbench-layout {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            background: #090e17;
+            position: relative;
+        }
+
+        @media (max-width: 1200px) {
+            .workbench-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ESD Mat Visual Canvas Area */
+        .esd-mat-container {
+            background-color: var(--esd-mat);
+            background-image: 
+                linear-gradient(var(--esd-grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--esd-grid) 1px, transparent 1px),
+                linear-gradient(rgba(255,255,255,0.02) 10px, transparent 10px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 10px, transparent 10px);
+            background-size: 25px 25px, 25px 25px, 100px 100px, 100px 100px;
+            position: relative;
+            box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.7);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 620px;
+            padding: 20px;
+        }
+
+        #bench-canvas {
+            width: 100%;
+            height: 100%;
+            max-width: 1050px;
+            max-height: 640px;
+            display: block;
+        }
+
+        /* Bench HUD Overlay */
+        .mat-hud-overlay {
+            position: absolute;
+            top: 16px;
+            left: 20px;
+            pointer-events: none;
+            font-family: monospace;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .mat-hud-overlay span.live {
+            color: #38bdf8;
+            font-weight: bold;
+        }
+
+        /* Right Control & Diagnostics Rack */
+        .diagnostics-rack {
+            background: #0f172a;
+            border-left: 1px solid #1e293b;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            overflow-y: auto;
+        }
+
+        .rack-card {
+            background: #172236;
+            border: 1px solid #233554;
+            border-radius: 8px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .rack-card-header {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #38bdf8;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .control-slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .slider-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--text-dim);
+        }
+
+        .slider-meta span.val {
+            color: #38bdf8;
+            font-weight: bold;
+            font-family: monospace;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #090e17;
+            border-radius: 3px;
+            outline: none;
+            accent-color: #38bdf8;
+            cursor: pointer;
+        }
+
+        .toggle-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Feature Phone Screen */
+        .feature-phone-body {
+            background: #1e293b;
+            border: 3px solid #334155;
+            border-radius: 16px;
+            padding: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        .feature-phone-screen {
+            background: #86a873;
+            color: #1a2e15;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 8px;
+            border-radius: 4px;
+            border: 2px solid #57734a;
+            min-height: 90px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .screen-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            font-weight: bold;
+            border-bottom: 1px dashed #57734a;
+            padding-bottom: 2px;
+        }
+
+        .screen-text {
+            font-size: 0.78rem;
+            font-weight: 700;
+            line-height: 1.35;
+            margin: 4px 0;
+        }
+
+        .screen-bottom {
+            font-size: 0.65rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px dashed #57734a;
+            padding-top: 2px;
+        }
+
+        /* Qualcomm Spec Badges */
+        .q-spec-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.75rem;
+        }
+
+        .q-spec-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 6px;
+            background: #090e17;
+            border-radius: 4px;
+        }
+
+        .q-spec-item span.label { color: var(--text-dim); }
+        .q-spec-item span.val { color: #fbbf24; font-family: monospace; font-weight: bold; }
+
+        /* Real-Time Telemetry Terminal */
+        .mini-terminal {
+            background: #090d16;
+            border: 1px solid #1e293b;
+            border-radius: 4px;
+            padding: 8px;
+            font-family: monospace;
+            font-size: 0.68rem;
+            color: #94a3b8;
+            height: 95px;
+            overflow-y: auto;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP HEADER -->
+    <header>
+        <div class="brand-cluster">
+            <div class="q-badge">Qualcomm®</div>
+            <div class="header-title">
+                <h1>Edge-AI Smart Farming Assistant <span style="font-size:0.75rem; color:#38bdf8; font-weight:normal;">[PS ID: 26180]</span></h1>
+                <p>Virtual Hardware Lab Bench • Qualcomm® RB3 Gen 2 Dev Kit + Hexagon™ NPU + MDM9205 Cellular</p>
+            </div>
+        </div>
+
+        <div class="header-controls">
+            <div class="pill-tag">
+                <div class="pill-dot" id="board-pwr-dot"></div>
+                <span id="board-status-text">QCS6490 ONLINE (15+ TOPS)</span>
+            </div>
+            <button class="audio-btn" id="btn-audio-toggle" onclick="toggleBenchAudio()">🔊 Audio: <span id="lbl-audio">ON</span></button>
+            <a href="/" class="audio-btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; background:#da291c; color:#fff; font-weight:800; border-color:#da291c;">🚀 Command Center</a>
+            <a href="/?view=slides" class="audio-btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; background:#10b981; color:#060a12; font-weight:800; border-color:#10b981;">📊 SIH Slides</a>
+        </div>
+    </header>
+
+    <!-- SCENARIOS DOCK -->
+    <div class="scenarios-dock">
+        <span class="sc-title">Interactive Tests:</span>
+        <button class="sc-btn active" id="btn-sc1" onclick="runScenario(1)">1. Soil Depleted &rarr; Closed-Loop Pump Start</button>
+        <button class="sc-btn" id="btn-sc2" onclick="runScenario(2)">2. Well Dry (&lt;10%) &rarr; Dry-Run Safety Lockout</button>
+        <button class="sc-btn" id="btn-sc3" onclick="runScenario(3)">3. Rain Detected &rarr; Irrigation Override</button>
+        <button class="sc-btn" id="btn-sc4" onclick="runScenario(4)">4. YOLOv8 Pest Incursion (Hexagon NPU)</button>
+        <button class="sc-btn" id="btn-sc5" onclick="runScenario(5)">5. Nitrogen Chlorosis Detection</button>
+        <button class="sc-btn" id="btn-sc6" onclick="runScenario(6)">6. Kill 4G Internet (100% Offline Autonomy)</button>
+    </div>
+
+    <!-- MAIN BENCH WORKSPACE -->
+    <div class="workbench-layout">
+
+        <!-- ESD MAT WITH CANVAS RENDERING OF ACTUAL PHYSICAL COMPONENTS -->
+        <div class="esd-mat-container">
+            <canvas id="bench-canvas" width="1050" height="640"></canvas>
+            
+            <div class="mat-hud-overlay">
+                <span>BENCH ENVIRONMENT: <span class="live">ANTISTATIC WORKSTATION #04</span></span>
+                <span>HARNESS: <span class="live">QUALCOMM RB3 GEN 2 EVALUATION JIG</span></span>
+                <span>CAMERA: <span class="live">SONY IMX577 (SPECTRA 570L ISP)</span></span>
+            </div>
+        </div>
+
+        <!-- DIAGNOSTICS & CONTROL RACK -->
+        <div class="diagnostics-rack">
+            
+            <!-- Sensor Controls -->
+            <div class="rack-card">
+                <div class="rack-card-header">
+                    <span>Physical Field Telemetry</span>
+                    <span style="font-size:0.7rem; color:#22c55e;">LIVE PROBES</span>
+                </div>
+
+                <div class="control-slider-group">
+                    <div class="slider-meta">
+                        <span>Topsoil Moisture (10cm Probe)</span>
+                        <span class="val" id="disp-sm1">18.0%</span>
+                    </div>
+                    <input type="range" id="slider-sm1" min="5" max="60" value="18" oninput="updateBenchState()">
+                </div>
+
+                <div class="control-slider-group">
+                    <div class="slider-meta">
+                        <span>Water Reservoir Tank Level</span>
+                        <span class="val" id="disp-tank">85%</span>
+                    </div>
+                    <input type="range" id="slider-tank" min="0" max="100" value="85" oninput="updateBenchState()">
+                </div>
+
+                <div class="toggle-line">
+                    <span>🌧️ Raindrop Sensor (FC-37)</span>
+                    <input type="checkbox" id="check-rain" onchange="updateBenchState()">
+                </div>
+
+                <div class="toggle-line">
+                    <span>🌐 Qualcomm 4G/Cloud Link</span>
+                    <input type="checkbox" id="check-internet" checked onchange="updateBenchState()">
+                </div>
+
+                <div class="control-slider-group" style="margin-top: 6px;">
+                    <div class="slider-meta">
+                        <span>Simulate Pest Surge (YOLOv8)</span>
+                        <span class="val" id="disp-pest">0</span>
+                    </div>
+                    <input type="range" id="slider-pest" min="0" max="8" value="0" oninput="updateBenchState()">
+                </div>
+            </div>
+
+            <!-- Qualcomm RB3 Gen 2 Architecture Specs -->
+            <div class="rack-card">
+                <div class="rack-card-header">
+                    <span>Qualcomm® QCS6490 Architecture</span>
+                    <span style="color:#da291c; font-weight:bold;">RB3 Gen 2</span>
+                </div>
+                <div class="q-spec-list">
+                    <div class="q-spec-item">
+                        <span class="label">CPU</span>
+                        <span class="val">8x Kryo 670 @ 2.7 GHz</span>
+                    </div>
+                    <div class="q-spec-item">
+                        <span class="label">Hexagon NPU</span>
+                        <span class="val">15+ TOPS (QNN / AI Hub)</span>
+                    </div>
+                    <div class="q-spec-item">
+                        <span class="label">Spectra ISP</span>
+                        <span class="val">Triple 14-bit (IMX577)</span>
+                    </div>
+                    <div class="q-spec-item">
+                        <span class="label">Cellular Chip</span>
+                        <span class="val">Qualcomm MDM9205 (BG95)</span>
+                    </div>
+                    <div class="q-spec-item">
+                        <span class="label">FastConnect</span>
+                        <span class="val">Wi-Fi 6E + Bluetooth 5.2</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Authentic Feature Phone Screen (Quectel BG95 / Qualcomm MDM9205 Fallback) -->
+            <div class="rack-card">
+                <div class="rack-card-header">
+                    <span>Farmer Feature Phone Screen</span>
+                    <span style="font-size:0.7rem; color:#f59e0b;">2G GSM SMS</span>
+                </div>
+                
+                <div class="feature-phone-body">
+                    <div class="feature-phone-screen">
+                        <div class="screen-top">
+                            <span>BSNL 2G</span>
+                            <span>17:05</span>
+                            <span>[■■■]</span>
+                        </div>
+                        <div class="screen-text" id="phone-sms-body">
+                            [SIH Farm] ज़ोन 1: मिट्टी में नमी कम (18.0%)। सिंचाई शुरू की गई।
+                        </div>
+                        <div class="screen-bottom">
+                            <span>विकल्प</span>
+                            <span>SMS 1/1</span>
+                            <span>वापस</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Logs -->
+            <div class="rack-card">
+                <div class="rack-card-header">
+                    <span>Qualcomm Linux Daemon Logs</span>
+                    <button style="background:none; border:none; color:#38bdf8; font-size:0.68rem; cursor:pointer;" onclick="clearTerminal()">Clear</button>
+                </div>
+                <div class="mini-terminal" id="terminal-out">
+                    <div>[INIT] Qualcomm RB3 Gen 2 QCS6490 booted.</div>
+                    <div>[QNN] Hexagon HTP initialized for INT8 inference.</div>
+                    <div>[MDM9205] Cellular modem registered to 2G network.</div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- AUDIO ENGINE (Web Audio API Synthesizer) -->
+    <script>
+        let audioContext = null;
+        let isAudioOn = true;
+
+        function initAudioEngine() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function toggleBenchAudio() {
+            isAudioOn = !isAudioOn;
+            document.getElementById('lbl-audio').innerText = isAudioOn ? "ON" : "OFF";
+            if (isAudioOn) playClickSound();
+        }
+
+        function playClickSound() {
+            if (!isAudioOn) return;
+            initAudioEngine();
+            const t = audioContext.currentTime;
+            
+            // Mechanical snap
+            const buffer = audioContext.createBuffer(1, audioContext.sampleRate * 0.02, audioContext.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+            
+            const noise = audioContext.createBufferSource();
+            noise.buffer = buffer;
+            const filter = audioContext.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1200, t);
+            
+            const gain = audioContext.createGain();
+            gain.gain.setValueAtTime(0.4, t);
+            gain.gain.exponentialRampToValueAtTime(0.01, t + 0.02);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioContext.destination);
+            noise.start(t);
+        }
+
+        function playBuzzerSound() {
+            if (!isAudioOn) return;
+            initAudioEngine();
+            const t = audioContext.currentTime;
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(440, t);
+            osc.frequency.setValueAtTime(580, t + 0.1);
+            gain.gain.setValueAtTime(0.15, t);
+            gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.start(t);
+            osc.stop(t + 0.25);
+        }
+
+        function playPhoneChime() {
+            if (!isAudioOn) return;
+            initAudioEngine();
+            const t = audioContext.currentTime;
+            const freqs = [880, 880, 1174];
+            freqs.forEach((f, idx) => {
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(f, t + idx * 0.09);
+                gain.gain.setValueAtTime(0.08, t + idx * 0.09);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.09 + 0.08);
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                osc.start(t + idx * 0.09);
+                osc.stop(t + idx * 0.09 + 0.08);
+            });
+        }
+    </script>
+
+    <!-- PHYSICAL COMPONENT CANVAS RENDERER -->
+    <script>
+        const canvas = document.getElementById('bench-canvas');
+        const ctx = canvas.getContext('2d');
+        let frameCount = 0;
+        let pumpActive = true;
+        let lastPumpState = false;
+
+        // Draw the complete realistic physical hardware testbench
+        function drawHardwareBench() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const sm1 = parseFloat(document.getElementById('slider-sm1').value);
+            const tank = parseInt(document.getElementById('slider-tank').value);
+            const rain = document.getElementById('check-rain').checked;
+            const internet = document.getElementById('check-internet').checked;
+            const pest = parseInt(document.getElementById('slider-pest').value);
+
+            // =========================================================================
+            // 1. SOIL TEST CHAMBER & CAPACITIVE SOIL MOISTURE PROBE v1.2 (Top-Left)
+            // =========================================================================
+            const soilBoxX = 50, soilBoxY = 70, soilBoxW = 160, soilBoxH = 220;
+            // Transparent Acrylic Chamber
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.6)';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(soilBoxX, soilBoxY, soilBoxW, soilBoxH);
+            ctx.fillRect(soilBoxX, soilBoxY, soilBoxW, soilBoxH);
+
+            // Topsoil & Rootzone Layers inside beaker
+            const smRatio = Math.min(Math.max((sm1 - 5) / 45, 0), 1);
+            const soilR = Math.round(90 - smRatio * 50);
+            const soilG = Math.round(65 - smRatio * 35);
+            const soilB = Math.round(40 - smRatio * 25);
+            ctx.fillStyle = `rgb(${soilR}, ${soilG}, ${soilB})`;
+            ctx.fillRect(soilBoxX + 4, soilBoxY + 30, soilBoxW - 8, soilBoxH - 34);
+
+            // Acrylic Chamber Measurement Lines
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.lineWidth = 1;
+            for(let y = soilBoxY + 50; y < soilBoxY + soilBoxH - 10; y += 30) {
+                ctx.beginPath();
+                ctx.moveTo(soilBoxX + 6, y);
+                ctx.lineTo(soilBoxX + 22, y);
+                ctx.stroke();
+            }
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.font = '9px monospace';
+            ctx.fillText("SOIL CHAMBER (10cm)", soilBoxX + 10, soilBoxY + 20);
+
+            // Physical Black Capacitive Soil Moisture Sensor v1.2 Probe
+            const probeX = soilBoxX + 65, probeY = soilBoxY - 20;
+            // Top component header
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(probeX, probeY, 32, 28);
+            ctx.strokeStyle = '#334155';
+            ctx.strokeRect(probeX, probeY, 32, 28);
+            // 3-pin JST connector
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(probeX + 6, probeY - 6, 20, 8);
+            // Long fiberglass capacitive blade immersed in soil
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.moveTo(probeX + 4, probeY + 28);
+            ctx.lineTo(probeX + 28, probeY + 28);
+            ctx.lineTo(probeX + 28, probeY + 160);
+            ctx.lineTo(probeX + 16, probeY + 185); // pointed tip
+            ctx.lineTo(probeX + 4, probeY + 160);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#0f172a';
+            ctx.stroke();
+            // Gold capacitive sensing copper traces
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(probeX + 8, probeY + 45, 16, 95);
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '8px monospace';
+            ctx.fillText("v1.2", probeX + 7, probeY + 40);
+
+            // =========================================================================
+            // 2. WATER RESERVOIR & JSN-SR04T ULTRASONIC SENSOR (Bottom-Left)
+            // =========================================================================
+            const tankX = 50, tankY = 340, tankW = 160, tankH = 220;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.6)';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(tankX, tankY, tankW, tankH);
+            ctx.fillRect(tankX, tankY, tankW, tankH);
+
+            // Water Fill Level
+            const wH = (tank / 100) * (tankH - 40);
+            const wY = tankY + tankH - 4 - wH;
+            const waterGrad = ctx.createLinearGradient(0, wY, 0, tankY + tankH);
+            if (tank < 10) {
+                waterGrad.addColorStop(0, 'rgba(239, 68, 68, 0.85)');
+                waterGrad.addColorStop(1, 'rgba(153, 27, 27, 0.9)');
+            } else {
+                waterGrad.addColorStop(0, 'rgba(56, 189, 248, 0.7)');
+                waterGrad.addColorStop(1, 'rgba(3, 105, 161, 0.9)');
+            }
+            ctx.fillStyle = waterGrad;
+            ctx.fillRect(tankX + 4, wY, tankW - 8, wH);
+
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 10px monospace';
+            ctx.fillText(`WATER RESERVOIR: ${tank}%`, tankX + 12, tankY + 20);
+
+            // JSN-SR04T Waterproof Transducer Head (Black cylinder with silver face)
+            const usX = tankX + 65, usY = tankY + 28;
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(usX, usY, 30, 20);
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.arc(usX + 15, usY + 20, 10, 0, Math.PI);
+            ctx.fill();
+
+            // Ultrasonic Sounding Beam
+            ctx.strokeStyle = tank < 10 ? 'rgba(239, 68, 68, 0.8)' : 'rgba(251, 191, 36, 0.6)';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(usX + 15, usY + 20);
+            ctx.lineTo(usX + 15, wY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // =========================================================================
+            // 3. QUALCOMM® ROBOTICS RB3 GEN 2 DEVELOPMENT KIT (Center)
+            // =========================================================================
+            const rbX = 290, rbY = 120, rbW = 340, rbH = 260;
+            
+            // PCB Drop Shadow
+            ctx.shadowColor = 'rgba(0,0,0,0.8)';
+            ctx.shadowBlur = 20;
+            // Matte-Black PCB Body
+            ctx.fillStyle = '#141a24';
+            ctx.fillRect(rbX, rbY, rbW, rbH);
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = '#2d3748';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(rbX, rbY, rbW, rbH);
+
+            // Gold Mounting Holes in corners
+            const holes = [[rbX+12, rbY+12], [rbX+rbW-12, rbY+12], [rbX+12, rbY+rbH-12], [rbX+rbW-12, rbY+rbH-12]];
+            holes.forEach(([hx, hy]) => {
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(hx, hy, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#090d16';
+                ctx.beginPath();
+                ctx.arc(hx, hy, 3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Center: Qualcomm QCS6490 SoC with Silver Heat-Spreader
+            const chipX = rbX + 105, chipY = rbY + 65, chipSize = 100;
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(chipX, chipY, chipSize, chipSize);
+            ctx.strokeStyle = '#64748b';
+            ctx.strokeRect(chipX, chipY, chipSize, chipSize);
+
+            // Heat spreader logo
+            ctx.fillStyle = '#da291c';
+            ctx.fillRect(chipX + 15, chipY + 15, 20, 8);
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 11px monospace';
+            ctx.fillText("Qualcomm®", chipX + 15, chipY + 42);
+            ctx.font = 'bold 9px monospace';
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText("QCS6490 SoC", chipX + 15, chipY + 58);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText("HEXAGON™ NPU", chipX + 15, chipY + 74);
+            ctx.font = '8px monospace';
+            ctx.fillText("15+ TOPS AI", chipX + 15, chipY + 86);
+
+            // Metal Ports on Edge: USB-C, Micro-HDMI, Ethernet
+            // Top Edge USB-C
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(rbX + 45, rbY - 8, 30, 10);
+            ctx.fillRect(rbX + 90, rbY - 8, 30, 10);
+            // Left Edge Micro-HDMI
+            ctx.fillRect(rbX - 8, rbY + 50, 10, 24);
+            // Right Edge Ethernet RJ45
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(rbX + rbW - 6, rbY + 45, 14, 45);
+
+            // 40-Pin Low-Speed Expansion Header (Bottom Edge of Board)
+            const hdrX = rbX + 35, hdrY = rbY + rbH - 30;
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(hdrX, hdrY, 260, 18);
+            for(let i = 0; i < 20; i++) {
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillRect(hdrX + 8 + i * 12, hdrY + 3, 3, 3);
+                ctx.fillRect(hdrX + 8 + i * 12, hdrY + 11, 3, 3);
+            }
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '8px monospace';
+            ctx.fillText("40-PIN LOW SPEED GPIO EXPANSION", hdrX + 35, hdrY - 4);
+
+            // Board Status LEDs
+            // PWR LED (Red)
+            ctx.fillStyle = '#ef4444';
+            ctx.shadowColor = '#ef4444';
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.arc(rbX + 25, rbY + 25, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            // NPU Activity LED (Flashing Cyan)
+            ctx.fillStyle = (frameCount % 30 < 15) ? '#38bdf8' : '#0369a1';
+            ctx.shadowColor = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(rbX + 40, rbY + 25, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = 'rgba(255,255,255,0.7)';
+            ctx.font = '8px monospace';
+            ctx.fillText("PWR  NPU_ACT", rbX + 18, rbY + 38);
+
+            // Board Model Text
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.font = 'bold 10px monospace';
+            ctx.fillText("QUALCOMM ROBOTICS RB3 GEN 2", rbX + 120, rbY + 25);
+
+            // =========================================================================
+            // 4. SONGLE 12V BLUE RELAY MODULE & WATER PUMP (Right of RB3)
+            // =========================================================================
+            const rlyX = 720, rlyY = 130, rlyW = 90, rlyH = 140;
+            // Blue PCB of the Relay Module
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(rlyX, rlyY, rlyW, rlyH);
+            ctx.strokeStyle = '#0369a1';
+            ctx.strokeRect(rlyX, rlyY, rlyW, rlyH);
+
+            // The Blue Songle Relay Box itself
+            const cubeX = rlyX + 15, cubeY = rlyY + 35, cubeW = 60, cubeH = 50;
+            ctx.fillStyle = '#0369a1';
+            ctx.fillRect(cubeX, cubeY, cubeW, cubeH);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(cubeX, cubeY, cubeW, cubeH);
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 7px monospace';
+            ctx.fillText("SONGLE", cubeX + 12, cubeY + 16);
+            ctx.font = '6px monospace';
+            ctx.fillText("10A 250VAC", cubeX + 8, cubeY + 28);
+            ctx.fillText("SRD-12VDC", cubeX + 8, cubeY + 38);
+
+            // Green 3-Pin Screw Terminal at Top (NO, COM, NC)
+            ctx.fillStyle = '#15803d';
+            ctx.fillRect(rlyX + 15, rlyY - 14, 60, 16);
+            for(let i = 0; i < 3; i++) {
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath();
+                ctx.arc(rlyX + 25 + i * 20, rlyY - 6, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Relay Active Red LED
+            ctx.fillStyle = pumpActive ? '#ef4444' : '#475569';
+            if (pumpActive) {
+                ctx.shadowColor = '#ef4444';
+                ctx.shadowBlur = 10;
+            }
+            ctx.beginPath();
+            ctx.arc(rlyX + rlyW - 16, rlyY + rlyH - 20, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#fff';
+            ctx.font = '8px monospace';
+            ctx.fillText("STATUS", rlyX + 12, rlyY + rlyH - 16);
+
+            // Mini 12V DC Pump connected to Relay
+            const pumpX = 870, pumpY = 160;
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(pumpX, pumpY, 95, 45);
+            ctx.fillStyle = '#475569';
+            ctx.beginPath();
+            ctx.arc(pumpX + 95, pumpY + 22, 22, -Math.PI / 2, Math.PI / 2);
+            ctx.fill();
+            // Pump label
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 9px monospace';
+            ctx.fillText("12V DC PUMP", pumpX + 10, pumpY + 26);
+
+            // =========================================================================
+            // 5. SILICONE WATER TUBING (From Tank -> Pump -> Soil Beaker)
+            // =========================================================================
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            // Tube from tank to pump
+            ctx.moveTo(tankX + tankW, tankY + tankH - 25);
+            ctx.bezierCurveTo(450, 520, 850, 400, pumpX + 40, pumpY + 45);
+            ctx.stroke();
+
+            // Tube from pump back to soil chamber
+            ctx.beginPath();
+            ctx.moveTo(pumpX + 80, pumpY);
+            ctx.bezierCurveTo(800, 40, 300, 30, soilBoxX + soilBoxW - 10, soilBoxY + 30);
+            ctx.stroke();
+
+            // Water Droplets flowing inside tube if Pump is ACTIVE
+            if (pumpActive) {
+                ctx.fillStyle = '#fff';
+                for(let i = 0; i < 8; i++) {
+                    const tOffset = ((frameCount * 4 + i * 45) % 360) / 360;
+                    const dropX = (1 - tOffset) * (soilBoxX + soilBoxW - 10) + tOffset * (pumpX + 80);
+                    const dropY = 40 + Math.sin(tOffset * Math.PI) * 20;
+                    ctx.beginPath();
+                    ctx.arc(dropX, dropY, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // =========================================================================
+            // 6. REALISTIC DUPONT JUMPER WIRES (Pin-to-Pin Circuit Routing)
+            // =========================================================================
+            function drawWire(x1, y1, x2, y2, color, sag = 40) {
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3.5;
+                ctx.shadowColor = 'rgba(0,0,0,0.5)';
+                ctx.shadowBlur = 6;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                const midX = (x1 + x2) / 2;
+                const midY = (y1 + y2) / 2 + sag;
+                ctx.quadraticCurveTo(midX, midY, x2, y2);
+                ctx.stroke();
+                // Pin header black shroud
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(x1 - 3, y1 - 3, 6, 6);
+                ctx.fillRect(x2 - 3, y2 - 3, 6, 6);
+                ctx.restore();
+            }
+
+            // Wires: Soil Probe -> Qualcomm RB3 Header
+            drawWire(probeX + 16, probeY - 4, hdrX + 25, hdrY + 10, '#ef4444', 35); // 3.3V
+            drawWire(probeX + 22, probeY - 4, hdrX + 37, hdrY + 10, '#111827', 45); // GND
+            drawWire(probeX + 28, probeY - 4, hdrX + 49, hdrY + 10, '#f59e0b', 55); // ADC Channel
+
+            // Wires: Ultrasonic -> Qualcomm RB3 Header
+            drawWire(usX + 8, usY + 5, hdrX + 75, hdrY + 10, '#ef4444', -35); // 5V
+            drawWire(usX + 14, usY + 5, hdrX + 87, hdrY + 10, '#111827', -45); // GND
+            drawWire(usX + 20, usY + 5, hdrX + 99, hdrY + 10, '#38bdf8', -55); // Trig
+            drawWire(usX + 26, usY + 5, hdrX + 111, hdrY + 10, '#22c55e', -65); // Echo
+
+            // Wires: Qualcomm RB3 -> Relay Trigger (GPIO 17)
+            drawWire(hdrX + 195, hdrY + 10, rlyX + 25, rlyY + rlyH - 6, '#0284c7', 60); // Signal
+            drawWire(hdrX + 207, hdrY + 10, rlyX + 45, rlyY + rlyH - 6, '#ef4444', 70); // VCC
+            drawWire(hdrX + 219, hdrY + 10, rlyX + 65, rlyY + rlyH - 6, '#111827', 80); // GND
+
+            // Wire: Relay Terminal to Pump 12V Line
+            drawWire(rlyX + 25, rlyY - 10, pumpX + 20, pumpY + 10, '#ef4444', -30);
+
+            // =========================================================================
+            // 7. SONY IMX577 CAMERA MODULE & MIPI CSI RIBBON CABLE
+            // =========================================================================
+            const camX = 420, camY = 460;
+            // MIPI CSI Ribbon (Grey flat cable with traces)
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(camX + 10, camY - 70, 20, 70);
+            for(let i = 0; i < 4; i++) {
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(camX + 12 + i * 4, camY - 70, 1.5, 70);
+            }
+            // Camera PCB
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(camX, camY, 40, 40);
+            ctx.strokeStyle = '#334155';
+            ctx.strokeRect(camX, camY, 40, 40);
+            // Camera Lens (Round with cyan reflection)
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.arc(camX + 20, camY + 20, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(camX + 17, camY + 17, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = '8px monospace';
+            ctx.fillText("SONY IMX", camX, camY + 52);
+
+            // Shutter Flash / Inference Pulse
+            if (frameCount % 45 < 4) {
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(camX + 20, camY + 20, 22, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        // =========================================================================
+        // BENCH DECISION LOGIC & STATE MACHINE
+        // =========================================================================
+        function updateBenchState() {
+            const sm1 = parseFloat(document.getElementById('slider-sm1').value);
+            const tank = parseInt(document.getElementById('slider-tank').value);
+            const rain = document.getElementById('check-rain').checked;
+            const internet = document.getElementById('check-internet').checked;
+            const pest = parseInt(document.getElementById('slider-pest').value);
+
+            // Update Labels
+            document.getElementById('disp-sm1').innerText = sm1.toFixed(1) + '%';
+            document.getElementById('disp-tank').innerText = tank + '%';
+            document.getElementById('disp-pest').innerText = pest;
+
+            let relayTarget = false;
+            let smsMessage = "";
+
+            // --- LEVEL 0: HARD DRY-RUN INTERLOCK ---
+            if (tank < 10) {
+                relayTarget = false;
+                smsMessage = `[CRITICAL ALERT] पानी का स्तर केवल ${tank}% है! मोटर को जलने से बचाने के लिए हार्डवेयर लॉकआउट लगाया गया।`;
+                document.getElementById('board-pwr-dot').style.background = "#ef4444";
+                document.getElementById('board-status-text').innerText = "LOCKOUT: RESERVOIR CRITICALLY EMPTY (<10%)";
+                playBuzzerSound();
+                logToTerminal("ERR", `JSN-SR04T detected tank at ${tank}%. Level 0 dry-run interlock tripped.`);
+            } 
+            // --- LEVEL 1: RAIN OVERRIDE ---
+            else if (rain) {
+                relayTarget = false;
+                smsMessage = `[बारिश सूचना] ज़ोन 1 में बारिश शुरू। सिंचाई रोक दी गई है (बिजली और पानी की बचत)।`;
+                document.getElementById('board-pwr-dot').style.background = "#f59e0b";
+                document.getElementById('board-status-text').innerText = "RAIN ACTIVE: IRRIGATION OVERRIDE";
+                logToTerminal("WARN", "FC-37 raindrop sensor active. Irrigation paused.");
+            }
+            // --- LEVEL 2: CLOSED-LOOP MOISTURE LOGIC ---
+            else {
+                if (sm1 < 22.0) {
+                    relayTarget = true;
+                    smsMessage = `[SIH Farm] ज़ोन 1: मिट्टी में नमी कम (${sm1.toFixed(1)}%)। सिंचाई शुरू की गई।`;
+                    document.getElementById('board-pwr-dot').style.background = "#22c55e";
+                    document.getElementById('board-status-text').innerText = "CLOSED-LOOP: IRRIGATING ZONE 1";
+                } else {
+                    relayTarget = false;
+                    smsMessage = `[SIH Farm] ज़ोन 1: मिट्टी में नमी पर्याप्त (${sm1.toFixed(1)}%)। स्टैंडबाय।`;
+                    document.getElementById('board-pwr-dot').style.background = "#22c55e";
+                    document.getElementById('board-status-text').innerText = "EQUILIBRIUM: STANDBY";
+                }
+            }
+
+            // LEVEL 3: PEST INFERENCE
+            if (pest >= 4 && !relayTarget) {
+                smsMessage = `[कीट चेतावनी] हेक्सागॉन NPU ने ${pest} कीट पहचाने। उत्तर सेक्टर में 5ml नीम तेल का छिड़काव करें।`;
+                logToTerminal("QNN", `YOLOv8n inferred ${pest} Fall Armyworms in 3.2ms via Qualcomm Hexagon HTP.`);
+            }
+
+            // Actuate Relay & Sounds
+            if (relayTarget !== lastPumpState) {
+                playClickSound();
+                if (relayTarget) {
+                    logToTerminal("ACT", "Qualcomm RB3 GPIO 17 HIGH -> Songle Relay closed. 12V pump active.");
+                } else {
+                    logToTerminal("ACT", "Qualcomm RB3 GPIO 17 LOW -> Songle Relay open. Pump stopped.");
+                }
+            }
+            pumpActive = relayTarget;
+            lastPumpState = relayTarget;
+
+            // Update Phone SMS
+            document.getElementById('phone-sms-body').innerText = smsMessage;
+
+            // Offline Check
+            if (!internet) {
+                logToTerminal("NET", "4G Internet severed. Qualcomm MDM9205 dispatching SMS locally over 2G.");
+            }
+        }
+
+        // =========================================================================
+        // SCENARIOS RUNNER
+        // =========================================================================
+        function runScenario(num) {
+            document.querySelectorAll('.sc-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`btn-sc${num}`).classList.add('active');
+
+            // Each scenario must be independent of the one run before it.
+            document.getElementById('slider-sm1').value = 28.0;
+            document.getElementById('slider-tank').value = 85;
+            document.getElementById('check-rain').checked = false;
+            document.getElementById('check-internet').checked = true;
+            document.getElementById('slider-pest').value = 0;
+
+            if (num === 1) { // Normal Depletion
+                document.getElementById('slider-sm1').value = 16.5;
+                document.getElementById('slider-tank').value = 85;
+                document.getElementById('check-rain').checked = false;
+                document.getElementById('check-internet').checked = true;
+                document.getElementById('slider-pest').value = 0;
+                logToTerminal("INFO", "Scenario 1 Loaded: Dry soil triggers closed-loop pump actuation.");
+            } else if (num === 2) { // Tank Dry Run
+                document.getElementById('slider-sm1').value = 14.0;
+                document.getElementById('slider-tank').value = 7;
+                document.getElementById('check-rain').checked = false;
+                document.getElementById('slider-pest').value = 0;
+                logToTerminal("ERR", "Scenario 2 Loaded: Tank dry-run trip prevents pump motor burnout.");
+            } else if (num === 3) { // Rain Override
+                document.getElementById('slider-sm1').value = 18.0;
+                document.getElementById('slider-tank').value = 85;
+                document.getElementById('check-rain').checked = true;
+                logToTerminal("WARN", "Scenario 3 Loaded: Rain detected. Autonomous irrigation delayed.");
+            } else if (num === 4) { // Pest Incursion
+                document.getElementById('slider-sm1').value = 28.0;
+                document.getElementById('slider-tank').value = 80;
+                document.getElementById('check-rain').checked = false;
+                document.getElementById('slider-pest').value = 5;
+                logToTerminal("QNN", "Scenario 4 Loaded: Hexagon NPU detects 5 pests. Targeted spray alert.");
+            } else if (num === 5) { // Nitrogen Deficiency
+                document.getElementById('slider-sm1').value = 25.0;
+                document.getElementById('slider-tank').value = 80;
+                document.getElementById('check-rain').checked = false;
+                document.getElementById('slider-pest').value = 0;
+                logToTerminal("ISP", "Scenario 5 Loaded: Spectra 570L ISP color analysis detects leaf chlorosis.");
+            } else if (num === 6) { // Kill 4G Internet
+                document.getElementById('slider-sm1').value = 17.0;
+                document.getElementById('slider-tank').value = 80;
+                document.getElementById('check-rain').checked = false;
+                document.getElementById('check-internet').checked = false;
+                logToTerminal("NET", "Scenario 6 Loaded: LIVE KILL-SWITCH. Internet down. 100% Edge autonomy.");
+            }
+
+            playPhoneChime();
+            updateBenchState();
+        }
+
+        // Terminal Log Utility
+        function logToTerminal(tag, msg) {
+            const term = document.getElementById('terminal-out');
+            const now = new Date().toTimeString().split(' ')[0];
+            const div = document.createElement('div');
+            let color = "#94a3b8";
+            if (tag === "ERR") color = "#ef4444";
+            if (tag === "WARN") color = "#f59e0b";
+            if (tag === "ACT") color = "#22c55e";
+            if (tag === "QNN") color = "#38bdf8";
+
+            div.innerHTML = `<span style="color:#64748b;">${now}</span> <span style="color:${color}; font-weight:bold;">[${tag}]</span> ${msg}`;
+            term.prepend(div);
+        }
+
+        function clearTerminal() {
+            document.getElementById('terminal-out').innerHTML = "<div>[READY] Telemetry stream cleared.</div>";
+        }
+
+        // Animation Loop
+        function animLoop() {
+            frameCount++;
+            drawHardwareBench();
+            requestAnimationFrame(animLoop);
+        }
+
+        // Startup
+        updateBenchState();
+        animLoop();
+    </script>
+</body>
+</html>

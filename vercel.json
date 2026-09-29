@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/command-center", "destination": "/index.html" },
+    { "source": "/lab-bench", "destination": "/simulation/qualcomm_hardware_lab_bench.html" },
+    { "source": "/slides", "destination": "/index.html?view=slides" },
+    { "source": "/deck", "destination": "/index.html?view=slides" },
+    { "source": "/arch", "destination": "/index.html?view=arch" },
+    { "source": "/specs", "destination": "/index.html?view=arch" },
+    { "source": "/download-deck", "destination": "/SIH_2026_PS26180_Round2_Deck.pptx" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    },
+    {
+      "source": "/(slides/.*|.*\\.pptx)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    }
+  ]
+}
