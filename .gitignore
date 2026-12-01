@@ -19,3 +19,7 @@ venv/
 .DS_Store
 Thumbs.db
 *.log
+
+# Unrelated local files excluded from SIH repo
+MATLAB for Engineers Lab ( MEE1037).pdf
+simulation/GC9107_Arcade_Menu/

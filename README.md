@@ -1,110 +1,155 @@
-# Smart India Hackathon 2026 (Round 2)
-## Problem Statement PS 26180: AI-Powered Autonomous Agricultural Diagnostic & Precision Edge-Spraying System
+# AgroWing Edge — Two-Node Offline Smart Farming Assistant
 
-> **Target Platform**: Qualcomm® RB3 Gen 2 / Qualcomm® QCS6490 Edge-AI SoC  
-> **Judges / Evaluators Portal**: Ready for instant 1-click deployment on [Vercel](https://vercel.com).
-
----
-
-## 🌟 Executive Overview
-This portal demonstrates an **on-device, zero-cloud precision agriculture diagnostic engine** purpose-built for Indian smallholder farmers. Running locally on Qualcomm edge hardware, the system detects foliar diseases in real-time, commands precision solenoid micro-dosing (70% chemical reduction), and broadcasts bilingual SMS advisory alerts to offline Nokia 3310 feature phones.
-
-```
-       [ 12-bit Sony IMX477 RAW Bayer MIPI-CSI ]
-                          │
-                          ▼
-        Qualcomm® Spectra™ 570L Hardware ISP
-    (Zero-latency Chlorophyll Extra-Green Index: 2G - R - B)
-                          │
-                 [ Foliage Detected? ]
-                 ├── NO  ──► Skip Frame (0 mW overhead)
-                 └── YES ──► Qualcomm® Hexagon™ NPU (INT8 Quantized)
-                                   │
-                    ┌──────────────┴──────────────┐
-                    ▼                             ▼
-       PWM Solenoid Spot-Spraying        Quectel BG95-M3 (MDM9205)
-         (30ms target micro-dose)         (Offline Nokia 3310 SMS)
-```
+**Smart India Hackathon 2026 (Round 2) · Problem Statement PS 26180**  
+**Sponsoring Organization:** Qualcomm® · **Theme:** Agriculture, FoodTech & Rural Development  
+**Team:** Team 404 Not Found (`SIH-2026-10492`) · **Repository:** [`Yasho4867/AgroWing-Edge-SIH2026`](https://github.com/Yasho4867/AgroWing-Edge-SIH2026)
 
 ---
 
-## ⚡ Qualcomm® Technology Alignment Matrix
+## Executive Overview
 
-| Evaluation Dimension | Qualcomm® Hardware Feature | Architectural Implementation & Impact |
-|:---|:---|:---|
-| **Ultra-Low Latency** | Qualcomm® Hexagon™ NPU (15+ TOPS) | Sub-1.85s edge inference using INT8-quantized vision backbone; zero cloud round-trip delay. |
-| **Edge Hardware Vision** | Qualcomm® Spectra™ 570L ISP | Hardware-accelerated Bayer demosaicing and $2G - R - B$ vegetative gating, preventing false triggers from dry soil or human hands. |
-| **Power & Memory Efficiency** | Dynamic Memory Manager | VRAM auto-eviction (`keep_alive: 0`, 45-second cache timeout); peak subsystem power under **14.2W** on 12V LiFePO4 battery. |
-| **Rural Last-Mile Reach** | Qualcomm® MDM9205 LTE-M Engine | Autonomous GSM/SMS dispatch to unsmart, offline feature phones (e.g. Nokia 3310) in Hindi and English. |
-| **Commercial Feasibility** | Itemized BOM: ₹11,650 (~$140) | Sub-6-month payback period for rural farmer collectives through a 70% reduction in chemical spend. |
+Over 34% of rural Indian cropland lacks reliable cellular coverage, leaving smallholder farmers to detect crop disease 5–7 days too late and irrigate by guesswork. **AgroWing Edge** closes the loop from soil sensing to physical actuation completely offline at the farm edge:
 
----
-
-## 🖥️ Live Evaluation Portal Views
-
-The interactive portal features 6 comprehensive navigation modules:
-
-1. **🚀 Command Center (`/index.html` or `/`)**:
-   - Live hardware-simulated camera feed with 5 specimen presets:
-     - 🔴 Specimen 1: Potato Early Blight (*Alternaria solani*)
-     - 🟡 Specimen 2: Severe Iron Chlorosis (*Micronutrient Deficiency*)
-     - 🐛 Specimen 3: Fall Armyworm Infestation (*Spodoptera frugiperda*)
-     - 🟢 Specimen 4: Healthy Potato Foliage (*Zero Spray Command*)
-     - 🚫 Specimen 5: Non-Foliar Background Rejection (*Spectra ISP Gating*)
-   - Real-time Hexagon NPU telemetry: TOPS, memory footprint, thermal throttling, solenoid dosage (ml), and SMS preview.
-   - Dual Mode: Remote evaluators automatically receive simulated INT8 neural outputs; local testers can toggle live Ollama (`localhost:11434`) and ESP32 WebSerial.
-2. **📊 SIH 2026 Round 2 Slide Deck (`/deck` or `?view=slides`)**:
-   - 16:9 widescreen presentation viewer with keyboard navigation (`←`/`→`), full-screen mode, thumbnail carousel, speaker notes, and instant `📥 Download PPTX Deck` button.
-3. **📐 Qualcomm Architecture & BOM (`/arch` or `?view=arch`)**:
-   - Detailed hardware block diagram, system bus topology, and itemized component costing matrix (₹11,650 total).
-4. **🔬 Qualcomm Hardware Lab Bench (`/lab-bench`)**:
-   - Deep-dive diagnostic bench monitoring INT8 weights, hardware ISP histograms, and thermal profiles.
-5. **🌐 IoT Farm Digital Twin (`?view=twin`)**:
-   - Spatial map visualizing edge mesh nodes, soil moisture, and real-time pest alerts across acres.
-6. **🔩 CAD Node Blueprints (`?view=cad`)**:
-   - Mechanical casing, IP67 solar bracket, and nozzle manifold designs.
-
----
-
-## 🚀 Instant Vercel Deployment Guide
-
-### Option A: 1-Click GitHub to Vercel (Recommended)
-1. Initialize git and commit:
-   ```bash
-   git init
-   git add .
-   git commit -m "feat: SIH 2026 Qualcomm Round 2 Submission Portal"
-   ```
-2. Push to your GitHub account:
-   ```bash
-   git remote add origin https://github.com/<YOUR_USERNAME>/sih-2026-qualcomm.git
-   git branch -M main
-   git push -u origin main
-   ```
-3. Open [Vercel Dashboard](https://vercel.com/new), click **Import Project**, select your repository, and click **Deploy**.  
-   *Zero build configuration required (pure static web app with optimized `vercel.json`).*
-
-### Option B: Deploy via Vercel CLI
-```bash
-npx vercel --prod
+```text
+         NODE 1: IN-GROUND RHIZOSPHERE SOIL PROBE (Below the Soil)
+    100MHz Dual-Depth Moisture (10cm & 30cm) · 316L Salinity · PT100 Temp · Optical NPK
+                  [ 32-bit MCU (<12µA deep sleep) -> 868MHz Self-Healing LoRa Mesh ]
+                                         │
+                                         ▼  LoRa Mesh
+         NODE 2: OVERHEAD AI SENTINEL & EDGE GATEWAY (Above the Crop)
+     Qualcomm® Dragonwing Rubik Pi 3 / RB3 Gen 2 (QCS6490 6nm · 12–15+ TOPS Hexagon™ NPU)
+     AR0234 / Sony IMX Global Shutter Camera -> Qualcomm® Spectra™ 570L ISP -> 14.8ms INT8 AI
+                                         │
+             ┌───────────────────────────┼───────────────────────────┐
+             ▼                           ▼                           ▼
+   12V Opto-Isolated Relay     Quectel BG95 (MDM9205)      Store-and-Forward Sync
+   Drip & Spot-Spray Control   & 3W Regional Voice Alert   FastConnect™ 6700 Wi-Fi 6E / 4G
+   (Dry-run & Rain Lockout)    (Hindi, Marathi, Telugu,    SQLite 30+ Day Offline Buffer ->
+                                Tamil, English SMS)         Cloud Cooperative Dashboard
 ```
 
+> **Core Thesis:** *"Sensing happens below the soil, thinking happens on the farm pole via Qualcomm® edge AI, actuation happens directly through the valve, and the cloud only enhances analytics—never blocking field autonomy."*
+
 ---
 
-## 📁 Repository Structure
-```
-├── index.html                           # Root deployment portal (all 6 views unified)
-├── vercel.json                          # Clean route rewrites and asset caching headers
-├── SIH_2026_PS26180_Round2_Deck.pptx     # Direct download PPTX presentation
-├── slides/                              # High-resolution 16:9 rendered slide decks
-│   ├── slide-1.png ... slide-6.png
+## Key Capabilities & Measured Impact
+
+| Evaluation Dimension | Hardware & Edge Architecture | Measured Value / Target |
+| :--- | :--- | :--- |
+| **Dual-Node Deployment** | In-Ground Rhizosphere Probe (Node 1) + Overhead Sentinel (Node 2) | Connects root-zone hydration (10 cm & 30 cm) with canopy heat & foliage health |
+| **Sub-15ms On-Device Vision** | Qualcomm® Hexagon™ NPU (INT8 via AI Hub / QNN) + Global Shutter Camera + Spectra™ 570L ISP | **14.8 ms** deterministic vision inference; catches blight spots down to **1.5 mm** even in wind & glare |
+| **Zero-Internet Resilience** | Self-healing 868MHz LoRa mesh + local SQLite rolling store + **Quectel BG95 (Qualcomm® MDM9205)** | **100% offline** field operation with automated SMS in 5 Indian languages + **3W regional voice speaker** |
+| **Solar Autonomy** | Node 1 (`<12µA` sleep on mini solar + 18650) + Node 2 (`18W` solar MPPT + `76.8Wh` lithium pack) | **10.6 days** continuous zero-sun autonomy (over 22 overcast days with duty scaling) |
+| **Affordable BOM & Payback** | 1,000-unit scaled two-node production BOM (`AgroWing Edge SIH2026.pdf`) | **₹11,400** total (**₹5,700–₹6,840** after 40–50% SMAM subsidy); **~5-month payback** (Dev Kit prototype BOM in `docs/SYSTEM_DESIGN.md`) |
+| **2-Acre Farm Impact** | Targeted spot-spray + demand-driven root-zone drip irrigation | **42%** less pesticide (`₹12,800/yr`), **31%** less water (`1.8M L/yr`, `₹4,200/yr`), **₹34,500/yr** extra crop income protected |
+
+---
+
+## 3D Industrial Design Blueprints
+
+| Central Edge Gateway (IP65 · 220 × 170 × 85 mm) | In-Ground Field Sensor Node (IP65 · 130 × 95 × 55 mm) |
+| :---: | :---: |
+| ![Central Edge Gateway 3D Blueprint](docs/images/gateway_3d_blueprint.jpg) | ![Field Sensor Node 3D Blueprint](docs/images/sensor_node_3d.jpg) |
+
+Full dimensional standoffs, optical window seals, PG cable glands, and thermal calculations are documented in [docs/MECHANICAL_3D_BLUEPRINT.md](docs/MECHANICAL_3D_BLUEPRINT.md).
+
+---
+
+## Interactive Evaluation Portal & Vercel Routes
+
+This repository ships as a zero-build static web application (`index.html` + `vercel.json`) containing 6 unified evaluation views:
+
+1. **Command Center (`/` or `/command-center`)**: Live simulated Spectra ISP + Hexagon NPU telemetry across 5 crop pathology presets, solenoid actuation status, and regional SMS preview—plus live toggles for **On-Device Camera**, **local Ollama GPU VLM (`localhost:11434`)**, and **physical ESP32 WebSerial (`115200` baud)**.
+2. **Round 2 Slide Deck (`/deck` or `/slides`)**: Widescreen presentation viewer backed by rendered slide assets (`slides/slide-1.png` – `slides/slide-6.png`) and direct PowerPoint download (`/download-deck` -> `SIH_2026_PS26180_Round2_Deck.pptx`).
+3. **Architecture & BOM (`/arch` or `/specs`)**: System topology, power budget, and itemized component breakdown.
+4. **Virtual Hardware Lab Bench (`/lab-bench` -> `/simulation/qualcomm_hardware_lab_bench.html`)**: Interactive PCB/bench simulator exposing INT8 telemetry, relay wiring, and sensor diagnostics.
+5. **IoT Botanical Digital Twin (`/?view=twin`)**: Multi-zone soil moisture, VPD heat stress, and pest micro-zoning visualization.
+6. **3D CAD Blueprints (`/?view=cad`)**: Interactive Three.js 3D enclosure inspection and exploded assembly view.
+
+---
+
+## Local AI Vision Demo (Windows + Ollama)
+
+For live evaluation with local VLM acceleration (`setup_plant_ai.bat` / `start_server.bat`):
+
+1. Install **Python 3.11+** (with `py` launcher on PATH) and **[Ollama](https://ollama.com/download/windows)**.
+2. Run **`setup_plant_ai.bat`** to download the ~4.7 GB `Qv3-Plant_spotter-Vl-8b-q4_k_m.gguf` quantized vision model into `models/` (gitignored due to GitHub's file size limit) and register `qv3-plant-spotter` + `moondream` in Ollama.
+3. Run **`start_server.bat`** to start Ollama on port `11434`, launch `py -m http.server 8000`, and open `http://localhost:8000/simulation/master_system_command_center.html`.
+
+See [docs/PLANT_AI_DEMO_SETUP.md](docs/PLANT_AI_DEMO_SETUP.md) for camera screening and benchmark notes.
+
+---
+
+## ESP32 Field Actuator & Sensor Bridge Firmware
+
+Flash [firmware/esp32_edge_node.ino](firmware/esp32_edge_node.ino) to an ESP32 DevKit (`115200` baud) to connect physical relays and sensors to the Command Center via WebSerial:
+
+| Pin | Function | Safety / Notes |
+| :--- | :--- | :--- |
+| `GPIO 2` | Status LED | Blinks on AI command receipt |
+| `GPIO 4` | Irrigation Pump Relay | Controlled explicitly by `"pump": 1\|0` |
+| `GPIO 5` | Agro-Chemical Spot-Spray Solenoid | Gated explicitly on `"spray_solenoid": 1\|0` (classifier labels alone never actuate chemicals) |
+| `GPIO 18` | Piezo Buzzer | Chirps on startup and spray actuation |
+| `GPIO 21 / 22` | I2C `SDA` / `SCL` | Optional `128x64` SSD1306 OLED header |
+| `GPIO 34` | Capacitive Soil Moisture ADC | Mapped to `0–100%` moisture telemetry every 3s |
+| `GPIO 35` | Water Reservoir Tank Level ADC | Mapped to `0–100%` tank level telemetry every 3s |
+
+---
+
+## Deploy to Vercel (1-Click or CLI)
+
+- **GitHub -> Vercel**: Import [`https://github.com/Yasho4867/AgroWing-Edge-SIH2026`](https://github.com/Yasho4867/AgroWing-Edge-SIH2026) in [Vercel Dashboard](https://vercel.com/new) with framework preset **Other** (no build step required; routing configured in `vercel.json`).
+- **Vercel CLI**:
+  ```bash
+  npx vercel --prod
+  ```
+
+---
+
+## Engineering Documents & Submission Artifacts
+
+- **Proposal PDF**: [`AgroWing Edge SIH2026.pdf`](AgroWing%20Edge%20SIH2026.pdf) (Team 404 Not Found · Round 2 Submission)
+- **Presentation Deck**: [`SIH_2026_PS26180_Round2_Deck.pptx`](SIH_2026_PS26180_Round2_Deck.pptx)
+- **End-to-End System Design & BOM**: [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md)
+- **Functional Technical Blueprint**: [docs/FUNCTIONAL_BLUEPRINT.md](docs/FUNCTIONAL_BLUEPRINT.md)
+- **Mechanical & 3D Enclosure Spec**: [docs/MECHANICAL_3D_BLUEPRINT.md](docs/MECHANICAL_3D_BLUEPRINT.md)
+- **9 Agricultural Simulation Scenarios**: [docs/SIMULATION_SCENARIOS.md](docs/SIMULATION_SCENARIOS.md)
+- **Live Plant-AI Demo Setup Guide**: [docs/PLANT_AI_DEMO_SETUP.md](docs/PLANT_AI_DEMO_SETUP.md)
+- **SIH Pitch Guide**: [docs/SIH_ROUND1_PITCH_GUIDE.md](docs/SIH_ROUND1_PITCH_GUIDE.md)
+
+---
+
+## Repository Structure
+
+```text
+├── index.html                                  # Root deployment portal (unified 6-view UI)
+├── vercel.json                                 # Clean URL rewrites and security/cache headers
+├── README.md                                   # Project documentation (this file)
+├── AgroWing Edge SIH2026.pdf                   # SIH 2026 Round 2 official proposal PDF
+├── SIH_2026_PS26180_Round2_Deck.pptx           # Downloadable Round 2 presentation deck
+├── setup_plant_ai.bat                          # Local Ollama GGUF model downloader & setup script
+├── start_server.bat                            # Local Ollama + Python HTTP server launcher
+├── firmware/
+│   └── esp32_edge_node.ino                     # ESP32 WebSerial sensor/relay actuator firmware
 ├── simulation/
-│   ├── master_system_command_center.html # Primary command center simulation source
-│   ├── qualcomm_hardware_lab_bench.html  # Diagnostic hardware lab bench
-│   └── SIH_2026_PS26180_Round2_Deck.pptx
-└── firmware/                            # ESP32 & Quectel AT-command drivers
+│   ├── index.html                              # Redirects to Master System Command Center
+│   ├── master_system_command_center.html       # Command center, 3D viewer, Digital Twin & AI loop
+│   ├── qualcomm_hardware_lab_bench.html        # Virtual Qualcomm RB3 / ESP32 hardware lab bench
+│   ├── SIH_2026_PS26180_Round2_Deck.pptx       # Simulation-linked deck asset
+│   └── slides/                                 # Slide images served from /simulation/slides/*
+├── slides/                                     # Rendered 16:9 slide deck PNGs (slide-1..slide-6)
+└── docs/
+    ├── SYSTEM_DESIGN.md
+    ├── FUNCTIONAL_BLUEPRINT.md
+    ├── MECHANICAL_3D_BLUEPRINT.md
+    ├── SIMULATION_SCENARIOS.md
+    ├── PLANT_AI_DEMO_SETUP.md
+    ├── SIH_ROUND1_PITCH_GUIDE.md
+    └── images/
+        ├── gateway_3d_blueprint.jpg
+        └── sensor_node_3d.jpg
 ```
 
 ---
 
-*Submitted for Smart India Hackathon 2026 • Problem Statement PS 26180 • Evaluated for Qualcomm Edge-AI Hardware Acceleration.*
+*Submitted for Smart India Hackathon 2026 · Problem Statement PS 26180 · Qualcomm® Edge-AI Track · Team 404 Not Found (`SIH-2026-10492`)*
